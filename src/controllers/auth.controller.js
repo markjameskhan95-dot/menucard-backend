@@ -60,14 +60,10 @@ export const login = asyncHandler(async (req, res) => {
 
   setAuthCookies(res, result);
 
-  if (result.mustChangePassword) {
-    return res.json({
-      success: true,
-      data: { mustChangePassword: true, user: result.user },
-    });
-  }
-
-  res.json({ success: true, data: { user: result.user } });
+  res.json({
+    success: true,
+    data: { user: result.user, mustChangePassword: !!result.mustChangePassword },
+  });
 });
 
 export const logout = asyncHandler(async (req, res) => {

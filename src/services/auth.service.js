@@ -55,15 +55,17 @@ export async function login({ email, password, ip, userAgent }) {
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) throw new AppError('Invalid credentials', 401, 'INVALID_CREDENTIALS');
 
-  if (user.mustChangePassword) {
-    return { mustChangePassword: true, user: user.toJSON() };
-  }
-
+  // Always issue a session — `mustChangePassword` is enforced at the UI layer
+  // but the user is authenticated and needs cookies to hit `/auth/change-password`.
   const tokens = await issueTokens({ userId: user._id.toString(), role: user.role, ip, userAgent });
   user.lastLoginAt = new Date();
   await user.save();
 
-  return { user: user.toJSON(), ...tokens };
+  return {
+    user: user.toJSON(),
+    mustChangePassword: user.mustChangePassword,
+    ...tokens,
+  };
 }
 
 export async function issueTokens({ userId, role, ip, userAgent }) {
