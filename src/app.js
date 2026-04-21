@@ -5,7 +5,9 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import morgan from 'morgan';
 import mongoSanitize from 'express-mongo-sanitize';
+import swaggerUi from 'swagger-ui-express';
 
+import { openapiSpec } from './docs/openapi.js';
 import authRoutes from './routes/auth.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import storeRoutes from './routes/store.routes.js';
@@ -46,6 +48,17 @@ export function buildApp() {
   );
 
   app.get('/health', (_req, res) => res.json({ success: true, status: 'ok' }));
+
+  // OpenAPI docs (served at /api/docs, spec at /api/docs.json)
+  app.get('/api/docs.json', (_req, res) => res.json(openapiSpec));
+  app.use(
+    '/api/docs',
+    swaggerUi.serve,
+    swaggerUi.setup(openapiSpec, {
+      customSiteTitle: 'MenuCard API',
+      swaggerOptions: { persistAuthorization: true },
+    }),
+  );
 
   const v1 = express.Router();
   v1.use('/auth', authRoutes);
