@@ -58,6 +58,8 @@ export const login = asyncHandler(async (req, res) => {
     userAgent: req.get('user-agent') || '',
   });
 
+  setAuthCookies(res, result);
+
   if (result.mustChangePassword) {
     return res.json({
       success: true,
@@ -65,7 +67,6 @@ export const login = asyncHandler(async (req, res) => {
     });
   }
 
-  setAuthCookies(res, result);
   res.json({ success: true, data: { user: result.user } });
 });
 
